@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { Routes, Route } from 'react-router-dom';
 import './App.css';
 import { moviesData } from './components/Data';
 import MovieList from './components/MovieList';
 import Filter from './components/Filter';
 import AddMovie from './components/AddMovie';
+import MovieDetails from './components/MovieDetails';
 
 function App() {
   const [movies, setMovies] = useState(() => {
@@ -24,8 +26,7 @@ function App() {
 
   const deleteMovie = (id) => {
     if (window.confirm("Voulez-vous vraiment supprimer ce film ?")) {
-      const updatedMovies = movies.filter(movie => movie.id !== id);
-      setMovies(updatedMovies);
+      setMovies(movies.filter(movie => movie.id !== id));
     }
   };
 
@@ -36,16 +37,26 @@ function App() {
 
   return (
     <div className="App">
-      <h1>CinéReact 2026</h1>
+      <h1>CinéRabbi</h1>
       
-      <Filter 
-        filterTitle={filterTitle} setFilterTitle={setFilterTitle}
-        filterRating={filterRating} setFilterRating={setFilterRating}
-      />
+      <Routes>
+        {/* PAGE D'ACCUEIL*/}
+        <Route path="/" element={
+          <>
+            <Filter 
+              filterTitle={filterTitle} 
+              setFilterTitle={setFilterTitle}
+              filterRating={filterRating}
+              setFilterRating={setFilterRating}
+            />
+            <AddMovie onAdd={handleAddMovie} />
+            <MovieList movies={filteredMovies} onDelete={deleteMovie} />
+          </>
+        } />
 
-      <AddMovie onAdd={handleAddMovie} />
-
-      <MovieList movies={filteredMovies} onDelete={deleteMovie} />
+        {/* PAGE DE DÉTAILS */}
+        <Route path="/movie/:id" element={<MovieDetails movies={movies} />} />
+      </Routes>
     </div>
   );
 }
